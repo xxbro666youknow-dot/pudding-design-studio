@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff"><meta name="description" content="图拉斯小布丁三合一设计册。把设计师手稿、五轮草图和可旋转的三维模型放在一起，试试配色与取线方式。">
+<title>小布丁 · 三维设计册 | TORRAS</title><link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="book.css?v=dd-look2"><link rel="preload" href="catalog.json?v=dd-look2" as="fetch" crossorigin>
+<script src="mesh.js?v=dd-look2" defer></script><script src="frame.js" defer></script><script src="book.js?v=dd-look2" defer></script><script src="three.min.js" defer></script><script src="stage.js?v=dd-look2" defer></script></head>
+<body><header><div class="wrap bar">
+<a class="brand" href="#H19-2" aria-label="小布丁首页"><img src="mark.svg" width="35" height="35" alt=""><b>小布丁</b><span>TORRAS</span></a>
+<nav><button id="originBtn"><i data-i="book"></i>设计起点</button><button id="saved" aria-label="我的收藏"><i data-i="heart"></i>我的收藏<span id="favCount"></span></button><button id="browse" class="strong"><i data-i="grid"></i>全部设计<span id="count"></span></button></nav>
+</div></header>
+<main class="wrap" id="app" aria-busy="true">
+<aside id="rail" aria-label="快速选款">
+<div class="railHead"><strong>快速选款</strong><button id="railFold" aria-label="收起选款栏" title="收起选款栏"><i data-glyph="PanelLeftClose"></i></button></div>
+<div class="row" id="routes"><button data-route="select" aria-pressed="true">精选</button><button data-route="near">相似款</button><button data-route="recent">最近</button><button data-route="heart">收藏</button><button data-route="list" hidden>收到的</button></div>
+<div id="picklist" aria-label="设计列表"></div>
+<div class="quickFoot"><button id="shareList"><i data-glyph="Link2"></i><span>分享收藏</span></button><button id="pairPicks">对比两款</button></div>
+</aside>
+<div id="deskMain">
+<section id="title"><div><div class="meta"><button id="railUnfold" aria-label="打开选款栏" title="打开选款栏"><i data-glyph="PanelLeftOpen"></i></button><b id="code">TORRAS</b><span id="round">小布丁三合一</span><span id="group"></span><button id="leaveQueue" hidden>列表内<i data-glyph="X"></i></button></div>
+<h1 id="name">小布丁</h1><p id="idea">充电头、5000 mAh 充电宝与自带线。</p></div>
+<div class="actions"><button id="compare" aria-label="两款对比" aria-pressed="false" title="两款对比"><i data-i="compare"></i><span>对比</span></button><button id="like" class="circle" aria-label="收藏本款" title="收藏本款"><i data-i="heart"></i></button><button id="share" aria-label="分享方案" title="分享方案"><i data-i="share"></i><span>分享</span></button>
+<div id="flip"><button id="prev" aria-label="上一款"><i data-i="left"></i></button><span><b id="number">—</b> / <span id="limit">612</span></span><button id="next" aria-label="下一款"><i data-i="right"></i></button></div></div></section>
+<article class="spread" id="spread" data-mode="pair">
+<section class="paper" id="paper"><div class="cap"><i data-i="pen"></i>设计草图</div><button class="circle floating" id="paperOpen" aria-label="放大草图" title="放大草图"><i data-i="expand"></i></button>
+<button class="art" id="artOpen" aria-label="查看大图"><img alt="设计草图" id="art" fetchpriority="high"></button><span id="paperTag"></span></section>
+<section id="refPane" hidden><div class="cap"><i data-i="cube"></i><span id="refLabel"></span></div>
+<button id="stopRef" class="circle floating" title="结束对比" aria-label="关闭对比款"><i data-i="close"></i></button><div id="refStage"></div><div id="refStatus"></div>
+<div class="bottomTools"><button id="refArt"><i data-i="pen"></i>对比款草图</button><button id="changeRef"><i data-i="compare"></i>换一款</button></div></section>
+<section class="studio" id="studio" data-state="loading" aria-label="交互三维"><div class="cap"><i data-i="cube"></i><span id="modelCap">3D 模型</span></div>
+<div class="row topTools"><button id="rotate" class="spinButton" aria-pressed="false" title="自动环视" aria-label="自动环视"><i data-glyph="Rotate3d"></i><span>环视</span></button><button id="viewHome" class="circle" title="恢复视角" aria-label="恢复视角"><i data-i="undo"></i></button><button id="large" class="circle" title="放大模型" aria-label="放大模型"><i data-i="expand"></i></button></div>
+<img id="poster" hidden alt="当前款三维静态预览"><canvas id="canvas" tabindex="0" aria-label="拖动旋转，双指或加减键缩放，方向键旋转"></canvas>
+<div id="stageMsg" role="status"><span class="spinner"></span><span id="msg">正在打开设计册</span><button id="retry" hidden>重新加载</button></div>
+<div class="bottomTools"><div class="row zoom"><button id="less" aria-label="缩小"><i data-i="minus"></i></button><button id="more" aria-label="放大"><i data-i="plus"></i></button></div>
+<span id="stageNote"><i data-glyph="Orbit"></i>拖动旋转</span><button id="dragTip" aria-haspopup="true" aria-expanded="false" title="选择视角"><i data-i="orbit"></i><span>视角</span><i data-glyph="ChevronDown"></i></button>
+<button id="currentArt"><i data-i="pen"></i>本款草图</button><button id="focus"><i data-i="target"></i><span>看细节</span></button></div>
+<button id="mini" aria-label="展开设计草图"><img id="tiny" alt=""><span>看草图</span></button>
+<div id="cameraChoices" hidden role="group" aria-label="选择视角"><button data-az="32,28">斜看</button><button data-az="0,0">正面</button><button data-az="90,0">侧面</button><button data-az="0,89.95">顶面</button><button data-az="180,0">背面</button><button data-az="0,-89.95">底面</button></div></section>
+</article>
+<div id="viewbar"><div id="angles" aria-label="选择模型视角"><button data-az="32,28">斜看</button><button data-az="0,0">正面</button><button data-az="90,0">侧面</button><button data-az="0,89.95">顶面</button><button data-az="180,0">背面</button><button data-az="0,-89.95">底面</button></div><button id="saveLook" aria-label="记住这版" title="记住这版"><i data-glyph="Bookmark"></i><span>记住这版</span></button></div>
+<section id="difference" hidden><div class="compareCell"><b id="aTitle"></b><span id="aText"></span></div><div class="compareCell"><b id="bTitle"></b><span id="bText"></span></div>
+<div id="pairMode" class="row"><span>联动对比</span><button id="shapeOnly" aria-pressed="false">只看轮廓</button><button id="bothNative">各自原色</button><button id="swapSides"><i data-glyph="ArrowLeftRight"></i>换边</button></div></section><section id="inspectHint" hidden aria-live="polite"><b id="inspectTitle"></b><span id="inspectNote"></span></section>
+<section class="tuning" id="tuning">
+<div class="controlrow"><div class="colors"><span>配色</span><div id="swatches"></div><button id="colorsBtn" class="plainCircle" aria-label="自由调色" title="自由调色" aria-expanded="false" aria-controls="paintPanel"><i data-glyph="Palette"></i><span>调色</span></button></div>
+<div class="switches">
+<button id="cord" aria-pressed="false"><i data-i="cord"></i><span>取线</span></button>
+<button id="pins" aria-pressed="false"><i data-i="plug"></i><span>翻脚</span></button>
+<button id="split" aria-pressed="false"><i data-i="split"></i><span>分层</span></button>
+<button id="adjust" aria-expanded="false"><i data-i="sliders"></i><span>调节</span></button>
+<button id="reset" title="全部复位" aria-label="全部复位"><i data-i="reset"></i><span>复位</span></button>
+</div></div><section id="paintPanel" hidden aria-label="自定配色">
+<div class="paintHead"><b>透色层</b><label class="shadeBox"><span id="chipLegend"></span><input id="shadeText" inputmode="text" spellcheck="false" autocomplete="off" maxlength="7" aria-label="六位十六进制色号"></label><button id="cableHue" title="切换自带线配色" aria-pressed="false">线头撞色</button><button id="checkBase" aria-pressed="false">看原色</button><button id="closePaint" title="收起调色">完成</button></div>
+<div id="colorRanges"><label class="range">色相<output id="shadeHN" for="shadeH"></output><input type="range" id="shadeH" aria-label="色相" min="0" max="359" step="1"></label><label class="range">饱和度<output id="shadeSN" for="shadeS"></output><input type="range" id="shadeS" aria-label="饱和度" min="0" max="100" step="1"></label><label class="range">亮度<output id="shadeLN" for="shadeL"></output><input type="range" id="shadeL" aria-label="亮度" min="0" max="100" step="1"></label></div>
+<div id="moreSwatches" aria-label="预设配色"></div>
+</section>
+<div id="settings" hidden>
+<div class="settingsGrid" id="ranges"></div><div class="finish"><b>表面</b><div id="finishes"><button data-finish="clear" aria-pressed="true">亮面</button><button data-finish="matte">雾面</button><button data-finish="bare">去透盖</button><button data-finish="mono">白模</button></div><button id="details" aria-pressed="true">显示内纹</button></div>
+</div></section>
+<section id="looks" hidden><div class="row filmTop"><h2>我的方案</h2><span>保存在这台设备</span></div><div id="lookList"></div></section><section class="film"><div class="row filmTop"><h2 id="filmTitle">翻看同轮设计</h2><button id="allLink">打开图册<i data-i="right"></i></button></div><div id="strip"></div></section>
+<footer><span>TORRAS <b>小布丁</b> &nbsp;·&nbsp; 三合一充电器</span><span>外观概念探索，结构与读数仅作展示。</span></footer>
+</div></main>
+<dialog id="drawer"><div class="dhead"><h2 id="libraryTitle">全部设计</h2><div class="row switchPic"><button id="photoSketch" aria-pressed="true">草图</button><button id="photoStill" aria-pressed="false">3D</button></div><button class="circle close" aria-label="关闭图册"><i data-i="close"></i></button></div>
+<div class="query"><label><i data-i="search"></i><input type="search" id="query" name="query" placeholder="搜索图号、名字或设计想法" autocomplete="off"></label>
+<div id="filters"><select id="category" aria-label="按轮次筛选"><option value="0">全部轮次</option><option value="1">第一轮</option><option value="2">第二轮</option><option value="3">第三轮</option><option value="4">第四轮</option><option value="5">第五轮</option></select><select id="topic" aria-label="按主题筛选"><option value="">全部主题</option></select><button id="clearFilter" aria-label="清除搜索与筛选" hidden>清除</button><button id="filterHeart" aria-pressed="false"><i data-i="heart"></i>已收藏</button></div></div>
+<div id="savedTools" hidden></div><div class="scrollPane" id="gridScroll"><div id="grid"></div></div>
+<div class="dfoot"><span id="hits" aria-live="polite"></span><button id="selectedPair" hidden>对比已选</button><span id="pickHelp" class="compareIntro"><i data-glyph="Layers2"></i>点左上角的图标，选两款对比</span><div class="row"><button class="circle" id="beforePage" aria-label="上一页"><i data-i="left"></i></button><select id="jumpPage" aria-label="跳到指定页"></select><button class="circle" id="afterPage" aria-label="下一页"><i data-i="right"></i></button></div></div></dialog>
+<dialog id="modal"><div class="dhead"><h2 id="caption"></h2><button class="circle close" aria-label="关闭"><i data-i="close"></i></button></div><div class="scrollPane" id="content"></div></dialog>
+<div id="notice" role="status" aria-live="polite"></div>
+<noscript>请开启 JavaScript 查看这本设计册。</noscript></body></html>
