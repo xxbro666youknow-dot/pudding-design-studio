@@ -13,12 +13,29 @@
 function openOld(){if(/^#(?:r1-\d|[a-z]\d{2}-\d)/i.test(location.hash)){location.replace('atlas.html'+location.search+location.hash);return true}return false}
 openOld()
 </script>
-<link rel="stylesheet" href="series/folio.css?v=31">
+<link rel="stylesheet" href="series/folio.css?v=32" onerror="this.onerror=null;this.href='series/folio.css?v=32r'">
 <script defer src="series/data.js?v=31"></script>
-<script defer src="series/engine.js?v=31"></script>
-<script defer src="series/folio.js?v=31"></script>
+<script defer src="series/engine.js?v=32"></script>
+<script defer src="series/folio.js?v=32"></script>
+<script>
+addEventListener('DOMContentLoaded',async()=>{
+ if(openOld()||window.designBookReady)return
+ const file=name=>new Promise((done,fail)=>{
+  const s=document.createElement('script')
+  s.src='series/'+name+'.js?v=32r'
+  s.onload=done;s.onerror=fail;document.head.appendChild(s)
+ })
+ try{
+  if(!window.Designs)await file('data')
+  if(!window.PuddingStudio)await file('engine')
+  if(!window.designBookReady)await file('folio')
+ }catch{}
+ if(!window.designBookReady)document.getElementById('startup').hidden=false
+})
+</script>
 </head>
 <body>
+<section hidden id="startup" role="alert"><h2>小布丁 · 设计册</h2><p>页面暂时没有载完，也可以先看五款图册。</p><button onclick="location.reload()">重新加载</button><a href="series/five.pdf">打开手机图册</a></section>
 <header class="mast"><div class="inner head">
 <a class="identity" href="./" aria-label="小布丁设计册首页"><img src="mark.svg" alt="" width="35" height="35"><b>小布丁</b><span>TORRAS</span></a>
 <nav class="mainnav" aria-label="切换设计册">

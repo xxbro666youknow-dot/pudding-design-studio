@@ -1,5 +1,6 @@
 'use strict';
 (()=>{
+if(!window.Designs||!window.PuddingStudio||window.designBookReady)return
 const $=id=>document.getElementById(id),all=(q,r=document)=>Array.from(r.querySelectorAll(q))
 const icons={
  heart:"M12 20.6 4 13C-2 7 6 0 12 6.8 18 0 26 7 20 13Z",
@@ -207,13 +208,35 @@ function status(text,kind='working'){
  e.innerHTML=(kind==='working'?'<i class="loading"></i>':'')+'<span></span>'+(kind==='error'?'<div><button data-do="retry" class="primary">重新加载</button><button class="secondary" data-mode="hero">看渲染图</button></div>':'')
  e.querySelector('span').textContent=text
 }
+// Retry a failed gallery thumbnail or comparison once. Never change the address a visitor shares.
+const repaired=new WeakMap()
+document.addEventListener('error',e=>{
+ const img=e.target
+ if(!(img instanceof HTMLImageElement)||img.id==='picture')return
+ const url=img.getAttribute('src')
+ if(!url||!url.startsWith('series/'))return
+ if(repaired.get(img)===url){img.style.opacity='';return}
+ repaired.set(img,url)
+ img.style.opacity='0'
+ const restore=()=>{img.style.opacity='';img.removeEventListener('load',restore)}
+ img.addEventListener('load',restore)
+ setTimeout(()=>{if(img.isConnected&&img.getAttribute('src')===url&&!img.naturalWidth)img.src=url},750)
+},true)
 function display(url,label,token){
  const img=$('picture')
+ let tried=false
  $('imagePane').hidden=false;img.alt=label
  $('imagePane').classList.add('changing')
  const timer=setTimeout(()=>{if(token===seq)status('正在加载图片')},750)
  img.onload=()=>{clearTimeout(timer);if(token!==seq)return;status('');$('imagePane').classList.remove('changing')}
- img.onerror=()=>{clearTimeout(timer);if(token===seq)status('这张图没有加载完。请检查网络后重试。','error')}
+ img.onerror=()=>{
+  clearTimeout(timer)
+  if(token!==seq)return
+  if(tried){status('这张图没有加载完。请检查网络后重试。','error');return}
+  tried=true
+  status('正在重新加载图片')
+  setTimeout(()=>{if(token===seq)img.src=url},650)
+ }
  img.src=url
  if(img.complete&&img.naturalWidth)img.onload()
 }
@@ -300,7 +323,7 @@ function modelStart(t){
  },failed,pct=>{
    if(t!==seq)return
    const el=$('status').querySelector('span')
-   if(el)el.textContent=pct<99?'载入三维　'+pct+'%':'准备画面'
+   if(el)el.textContent=pct<0?'网络较慢，正在重试':pct<99?'载入三维　'+pct+'%':'准备画面'
  })
 }
 function screenSize(on){
@@ -313,6 +336,8 @@ function show(scroll=false){
  if(openOld())return
  if($('sheet').open)$('sheet').close()
  if($('lightbox').open)$('lightbox').close()
+ const artwork=$('picture')
+ artwork.onload=artwork.onerror=null
  const prev=state,st=state=parse(),{x,mode,page,scene}=st,t=++seq
  if(prev&&prev.mode==='model'){studio.sleep();screenSize(false)}
  modelReady=false
@@ -327,6 +352,8 @@ function show(scroll=false){
  if(pair){compare(st);savedState();if(scroll)window.scrollTo(0,0);return}
  $('comparison').replaceChildren()
  $('product').dataset.mode=model?'model':mode==='sketch'?'sketch':room?'scene':'render'
+ const preview=model?(room?sceneSrc(scene):src(x.key,'hero-sm')):mode==='hero'?src(x.key,'hero-sm'):''
+ $('stage').style.setProperty('--waiting',preview?'url("'+new URL(preview,document.baseURI).href+'")':'none')
  $('stage').className='stage'+(mode==='sketch'?' paper':'')+(model?' modelStage':'')
  status('');modeBar()
  $('model').hidden=true
@@ -566,6 +593,6 @@ document.addEventListener('keydown',e=>{
 })
 addEventListener('hashchange',()=>show(true))
 addEventListener('resize',()=>{if($('lightbox').open)applyPan()})
-if(!openOld())show()
+if(!openOld()){show();window.designBookReady=true;$('startup').hidden=true}
 })()
 

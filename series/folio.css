@@ -548,3 +548,15 @@ h1 small{font:500 13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Micro
 @media(max-width:1010px){.extras a:first-child b{display:none}}
 @media(max-width:820px){.extras a:first-child b{display:inline}}
 @media(min-width:821px){.stage .zoom{bottom:12px}.stage:not(.fullModel) .zoom{left:auto;right:15px;transform:none}}
+
+/* Keep the current design in view while the detailed image or geometry arrives. */
+.imagePane.changing{background:var(--waiting,none) center/contain no-repeat}
+.stage.modelStage #status[data-kind=working]::before{position:absolute;inset:0;content:"";background:var(--waiting,none) center/contain no-repeat;opacity:.88;z-index:-1}
+#status[data-kind=working]{isolation:isolate;padding-bottom:7%;align-items:flex-end;gap:0}
+#status[data-kind=working] span{border-radius:30px;padding:8px 16px 8px 36px;color:#172337;font-weight:550;font-size:13px;background:#ffffffef;box-shadow:0 3px 12px #24314e12;line-height:20px;letter-spacing:.02em}
+#status[data-kind=working] i{height:15px;width:15px;position:relative;left:26px;margin:0 0 10px -15px;z-index:2}
+.stage:not(.modelStage) #status[data-kind=working]{padding-bottom:0;align-items:center}
+#status{overflow:hidden;border-radius:inherit}
+@media(max-width:820px){.stage #status[data-kind=working],.stage:not(.modelStage) #status[data-kind=working]{padding-bottom:4%;align-items:flex-end}}
+#startup{position:fixed;z-index:60;inset:0;background:white;text-align:center;padding:20vh 5% 0;color:var(--ink);font-size:17px}
+#startup a,#startup button{padding:12px 18px;border-radius:28px;margin:5px;background:#162338;color:white;font-weight:550;font-size:15px}

@@ -4,9 +4,10 @@ let T,canvas,renderer,scene,camera,group,shadow,env,paintId=0,field,active=0,row
 const base=()=>({a:45,e:29.4,scale:1,foot:0,out:0,room:'',slide:0,neighbor:0,c:'base',lit:true})
 let view=base(),points=new Map(),press=0,hinge,extremes=[]
 let current='',meshes=[],libs=null,resetOnLost=false,controller,roomController
-const load=url=>new Promise((ok,ng)=>{
+const scriptFile=url=>new Promise((ok,ng)=>{
  const s=document.createElement('script');s.onload=()=>{s.remove();ok()}; s.onerror=()=>{s.remove();ng(Error('文件无法读取'))};s.src=url;document.head.appendChild(s)
 })
+const load=url=>scriptFile(url).catch(()=>new Promise(r=>setTimeout(r,550)).then(()=>scriptFile(url)))
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),hex=s=>new T.Color('#'+s)
 function environment(){
  const w=384,h=192,buf=new Uint16Array(w*h*4)
@@ -409,23 +410,53 @@ function sleep(){
  if(renderer){clear();renderer.clear(true,true,true)}
  if(canvas){canvas.dataset.model='';canvas.classList.remove('turning')}
 }
+// Exact decoded sizes, including when Pages adds its own gzip transfer encoding.
+const byteCounts={"a01":3534071,"a02":2597468,"a03":4941870,"a04":3606975,"a05":2237063,"a06":5349229,"a07":3179090,"a08":3703553,"a09":1666100,"a10":3910664,"b01":4804750,"b02":2922939,"b03":3880991,"b04":3404317,"b05":4303319,"room":1323214}
 async function readData(key,signal,onProgress){
- const r=await fetch('series/shapes/'+key+'.bin',{signal})
- if(!r.ok)throw Error('没有收到模型')
- const len=Number(r.headers.get('Content-Length'))
- let buf
- if(r.body&&len>0&&len<12000000&&!r.headers.get('Content-Encoding')){
-  const bytes=new Uint8Array(len),reader=r.body.getReader()
-  let done=0
-  for(;;){
-   const piece=await reader.read()
-   if(piece.done)break
-   bytes.set(piece.value,done);done+=piece.value.byteLength
-   onProgress?.(Math.min(99,Math.round(100*done/len)))
-  }
-  if(done!==len)throw Error('资料没有载完')
-  buf=bytes.buffer
- }else buf=await r.arrayBuffer()
+ for(let attempt=0;attempt<2;attempt++){
+  if(signal.aborted)throw new Error('已切换设计')
+  const stop=new AbortController(),cancel=()=>stop.abort()
+  signal.addEventListener('abort',cancel,{once:true})
+  let timer
+  const watch=()=>{clearTimeout(timer);timer=setTimeout(cancel,attempt?24000:8500)}
+  try{
+   watch()
+   const r=await fetch('series/shapes/'+key+'.bin',{signal:stop.signal,cache:attempt?'reload':'default'})
+   if(!r.ok)throw Error('没有收到模型')
+   const len=byteCounts[key]
+   if(!len||len>10000000)throw Error('不支持的文件')
+   const bytes=new Uint8Array(len)
+   if(r.body&&typeof r.body.getReader==='function'){
+    const reader=r.body.getReader()
+    let received=0,last=-1
+    for(;;){
+     const piece=await reader.read()
+     if(piece.done)break
+     watch()
+     bytes.set(piece.value,received)
+     received+=piece.value.byteLength
+     const pct=Math.min(99,Math.round(100*received/len))
+     if(last!==pct){onProgress?.(pct);last=pct}
+    }
+    if(received!==len)throw Error('资料没有载完')
+   }else{
+    clearTimeout(timer);timer=setTimeout(cancel,55000)
+    const data=await r.arrayBuffer()
+    if(data.byteLength!==len)throw Error('资料没有载完')
+    bytes.set(new Uint8Array(data))
+   }
+   clearTimeout(timer)
+   if(signal.aborted||stop.signal.aborted)throw Error('传输中断')
+   return await unpack(bytes.buffer)
+  }catch(error){
+   cancel()
+   if(signal.aborted||attempt)throw error
+   onProgress?.(-1)
+   await new Promise(r=>setTimeout(r,650))
+  }finally{clearTimeout(timer);signal.removeEventListener('abort',cancel)}
+ }
+}
+async function unpack(buf){
  const length=new DataView(buf).getUint32(0,true)
  if(length>60000||length+4>buf.byteLength)throw Error('文件格式不对')
  const meta=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,length)))
@@ -448,7 +479,7 @@ async function start(ob,raw,done,bad,onProgress){
  row=raw;view=base();canvas=ob;fail=bad
  controller=new AbortController()
  const signal=controller.signal
- let timer=setTimeout(()=>{if(id===active)controller.abort()},65000)
+ let timer=setTimeout(()=>{if(id===active)controller.abort()},180000)
  try{
   if(!libs)libs=load('three.min.js').catch(err=>{libs=null;throw err})
   const [_,data]=await Promise.all([libs,readData(row.key,signal,onProgress)])
@@ -458,6 +489,7 @@ async function start(ob,raw,done,bad,onProgress){
   draw();done(view)
  }catch(e){
   if(id!==active)return
+  controller?.abort()
   const noGL=!renderer&&(!!window.THREE&&/WebGL|context|graphic/i.test(e.message)||resetOnLost)
   if(noGL)canvas.dataset.unsupported='1'
   if(field)bad(noGL?'此浏览器暂时不能转动模型。可切换渲染图，查看全部角度。':'三维没有载完，请重试或先看渲染图。')
